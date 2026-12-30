@@ -84,6 +84,31 @@ function recordScore(index) {
   );
 }
 
+function deleteTeam(index) {
+  const team = teams[index];
+  if (!confirm(`¿Eliminar el equipo "${team.name}"?`)) return;
+  teams.splice(index, 1);
+  if (selectedTeamFilter === team.name) selectedTeamFilter = 'ALL';
+  saveData();
+  render();
+}
+
+function deletePlayer(index) {
+  const player = players[index];
+  if (!confirm(`¿Eliminar al jugador "${player.name}"?`)) return;
+  players.splice(index, 1);
+  saveData();
+  render();
+}
+
+function deleteMatch(index) {
+  const match = matches[index];
+  if (!confirm(`¿Eliminar el partido "${match.home} vs ${match.away}"?`)) return;
+  matches.splice(index, 1);
+  saveData();
+  render();
+}
+
 function updateTeamFilterOptions() {
   const filterSelect = $('#team-filter');
   if (!filterSelect) return;
@@ -92,21 +117,46 @@ function updateTeamFilterOptions() {
   filterSelect.value = teams.some(t => t.name === selectedTeamFilter) ? selectedTeamFilter : 'ALL';
 }
 
+const delBtnStyle = 'background:#ef4444;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12px;';
+
 function render(){
   $('#team-count').textContent=teams.length;
   $('#player-count').textContent=players.length;
   $('#match-count').textContent=matches.length;
 
-  $('#team-grid').innerHTML=teams.map(t=>`<article class="team-card"><div class="team-logo">${t.icon}</div><div><h3>${t.name}</h3><p>${t.city}</p></div><strong>${t.wins}<small style="display:block;font:10px 'DM Sans';color:#9aa5b4"> victorias</small></strong></article>`).join('');
+  $('#team-grid').innerHTML=teams.map((t, i)=>`
+    <article class="team-card">
+      <div class="team-logo">${t.icon}</div>
+      <div><h3>${t.name}</h3><p>${t.city}</p></div>
+      <div style="text-align:right;">
+        <strong>${t.wins}<small style="display:block;font:10px 'DM Sans';color:#9aa5b4"> victorias</small></strong>
+        <button data-del-team="${i}" style="${delBtnStyle}margin-top:6px;">Eliminar</button>
+      </div>
+    </article>`).join('');
+
+  document.querySelectorAll('[data-del-team]').forEach(btn => {
+    btn.onclick = () => deleteTeam(Number(btn.dataset.delTeam));
+  });
 
   updateTeamFilterOptions();
-  const filteredPlayers = selectedTeamFilter === 'ALL'
-    ? players
-    : players.filter(p => p.team === selectedTeamFilter);
+  const filteredPlayers = players
+    .map((p, realIndex) => ({...p, realIndex}))
+    .filter(p => selectedTeamFilter === 'ALL' || p.team === selectedTeamFilter);
 
   $('#players-table').innerHTML = filteredPlayers.length
-    ? filteredPlayers.map(p=>`<tr><td><span class="player-name">${p.name}</span><span class="player-sub">Jugador registrado</span></td><td>${p.team}</td><td>${p.position}</td><td>#${p.number}</td></tr>`).join('')
-    : `<tr><td colspan="4" style="text-align:center;color:#9aa5b4;padding:20px;">No hay jugadores registrados para este equipo.</td></tr>`;
+    ? filteredPlayers.map(p=>`
+      <tr>
+        <td><span class="player-name">${p.name}</span><span class="player-sub">Jugador registrado</span></td>
+        <td>${p.team}</td>
+        <td>${p.position}</td>
+        <td>#${p.number}</td>
+        <td><button data-del-player="${p.realIndex}" style="${delBtnStyle}">Eliminar</button></td>
+      </tr>`).join('')
+    : `<tr><td colspan="5" style="text-align:center;color:#9aa5b4;padding:20px;">No hay jugadores registrados para este equipo.</td></tr>`;
+
+  document.querySelectorAll('[data-del-player]').forEach(btn => {
+    btn.onclick = () => deletePlayer(Number(btn.dataset.delPlayer));
+  });
 
   const matchHTML=matches.map((m, i)=>{
     const hasScore = m.homeScore !== null && m.awayScore !== null;
@@ -114,13 +164,24 @@ function render(){
     const actionBtn = hasScore
       ? `<span class="match-time">Final</span>`
       : `<button class="btn-result" data-score="${i}" style="background:#ff762f;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12px;">Resultado</button>`;
-    return `<div class="match-row"><span class="match-date">${m.date}</span><span class="match-teams">${scoreText}</span>${actionBtn}</div>`;
+    return `
+      <div class="match-row">
+        <span class="match-date">${m.date}</span>
+        <span class="match-teams">${scoreText}</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          ${actionBtn}
+          <button data-del-match="${i}" style="${delBtnStyle}">Eliminar</button>
+        </div>
+      </div>`;
   }).join('');
 
   $('#dashboard-matches').innerHTML=matchHTML;
   $('#all-matches').innerHTML=matchHTML;
   document.querySelectorAll('[data-score]').forEach(btn => {
     btn.onclick = () => recordScore(Number(btn.dataset.score));
+  });
+  document.querySelectorAll('[data-del-match]').forEach(btn => {
+    btn.onclick = () => deleteMatch(Number(btn.dataset.delMatch));
   });
 
   const sorted=[...teams].sort((a,b)=>(b.wins*2 + b.losses) - (a.wins*2 + a.losses) || b.wins - a.wins);
