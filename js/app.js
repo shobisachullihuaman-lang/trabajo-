@@ -39,6 +39,8 @@ const teams = loadData('cz_teams', defaultTeams).map(t => ({losses: 2, ...t}));
 const players = loadData('cz_players', defaultPlayers);
 const matches = loadData('cz_matches', defaultMatches).map(m => ({homeScore: null, awayScore: null, ...m}));
 
+let selectedTeamFilter = 'ALL';
+
 const $ = s => document.querySelector(s);
 const views = ['dashboard','teams','players','matches','standings','stats'];
 function showView(view){
@@ -82,13 +84,29 @@ function recordScore(index) {
   );
 }
 
+function updateTeamFilterOptions() {
+  const filterSelect = $('#team-filter');
+  if (!filterSelect) return;
+  filterSelect.innerHTML = `<option value="ALL">Todos los equipos</option>` +
+    teams.map(t => `<option value="${t.name}">${t.icon} ${t.name}</option>`).join('');
+  filterSelect.value = teams.some(t => t.name === selectedTeamFilter) ? selectedTeamFilter : 'ALL';
+}
+
 function render(){
   $('#team-count').textContent=teams.length;
   $('#player-count').textContent=players.length;
   $('#match-count').textContent=matches.length;
 
   $('#team-grid').innerHTML=teams.map(t=>`<article class="team-card"><div class="team-logo">${t.icon}</div><div><h3>${t.name}</h3><p>${t.city}</p></div><strong>${t.wins}<small style="display:block;font:10px 'DM Sans';color:#9aa5b4"> victorias</small></strong></article>`).join('');
-  $('#players-table').innerHTML=players.map(p=>`<tr><td><span class="player-name">${p.name}</span><span class="player-sub">Jugador registrado</span></td><td>${p.team}</td><td>${p.position}</td><td>#${p.number}</td></tr>`).join('');
+
+  updateTeamFilterOptions();
+  const filteredPlayers = selectedTeamFilter === 'ALL'
+    ? players
+    : players.filter(p => p.team === selectedTeamFilter);
+
+  $('#players-table').innerHTML = filteredPlayers.length
+    ? filteredPlayers.map(p=>`<tr><td><span class="player-name">${p.name}</span><span class="player-sub">Jugador registrado</span></td><td>${p.team}</td><td>${p.position}</td><td>#${p.number}</td></tr>`).join('')
+    : `<tr><td colspan="4" style="text-align:center;color:#9aa5b4;padding:20px;">No hay jugadores registrados para este equipo.</td></tr>`;
 
   const matchHTML=matches.map((m, i)=>{
     const hasScore = m.homeScore !== null && m.awayScore !== null;
@@ -109,6 +127,14 @@ function render(){
   $('#mini-standings').innerHTML=sorted.slice(0,4).map((t,i)=>`<div class="mini-row"><b>0${i+1}</b><strong>${t.icon} ${t.name}</strong><em>${t.wins*2 + t.losses} pts</em></div>`).join('');
   $('#standings-table').innerHTML=sorted.map((t,i)=>`<tr><td><b>${i+1}</b></td><td><strong>${t.icon} ${t.name}</strong></td><td>${t.wins+t.losses}</td><td>${t.wins}</td><td>${t.losses}</td><td><b>${t.wins*2 + t.losses}</b></td></tr>`).join('');
   if(window.lucide) lucide.createIcons();
+}
+
+const teamFilterEl = $('#team-filter');
+if (teamFilterEl) {
+  teamFilterEl.addEventListener('change', e => {
+    selectedTeamFilter = e.target.value;
+    render();
+  });
 }
 
 const modal=$('#modal'), fields=$('#modal-fields');
