@@ -42,8 +42,28 @@
     </section>
 
     <section id="players" class="view">
-      <div class="section-heading"><div><span class="eyebrow">PLANTILLAS</span><h2>Gestión de jugadores</h2></div><button class="primary-btn" id="add-player">+ Agregar jugador</button></div>
-      <div class="panel"><div class="table-wrap"><table><thead><tr><th>JUGADOR</th><th>EQUIPO</th><th>POSICIÓN</th><th>DORSAL</th></tr></thead><tbody id="players-table"></tbody></table></div></div>
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">PLANTILLAS</span>
+          <h2>Gestión de jugadores</h2>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <select id="team-filter" style="padding:10px 14px;border-radius:10px;border:1px solid #d7dde6;background:#fff;color:#14213d;font-size:14px;cursor:pointer;">
+            <option value="ALL">Todos los equipos</option>
+          </select>
+          <button class="primary-btn" id="add-player">+ Agregar jugador</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>JUGADOR</th><th>EQUIPO</th><th>POSICIÓN</th><th>DORSAL</th></tr>
+            </thead>
+            <tbody id="players-table"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <section id="matches" class="view">
