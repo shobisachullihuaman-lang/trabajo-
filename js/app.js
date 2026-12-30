@@ -20,29 +20,14 @@ const defaultMatches = [
   {date:'03 ENE 2027', home:'Titanes', away:'Leones', time:'17:00', homeScore:null, awayScore:null}
 ];
 
-function loadData(key, fallback) {
-  try {
-    const saved = localStorage.getItem(key);
-    return saved ? JSON.parse(saved) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function saveData() {
-  localStorage.setItem('cz_teams', JSON.stringify(teams));
-  localStorage.setItem('cz_players', JSON.stringify(players));
-  localStorage.setItem('cz_matches', JSON.stringify(matches));
-}
-
-const teams = loadData('cz_teams', defaultTeams).map(t => ({losses: 2, ...t}));
-const players = loadData('cz_players', defaultPlayers);
-const matches = loadData('cz_matches', defaultMatches).map(m => ({homeScore: null, awayScore: null, ...m}));
-
+let teams = [];
+let players = [];
+let matches = [];
 let selectedTeamFilter = 'ALL';
 
 const $ = s => document.querySelector(s);
 const views = ['dashboard','teams','players','matches','standings','stats'];
+
 function showView(view){
   views.forEach(v=>$('#'+v).classList.toggle('active',v===view));
   document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
@@ -51,6 +36,54 @@ function showView(view){
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.go)));
+
+// Cargar datos desde MySQL (api/datos.php)
+async function cargarDatosDesdeMySQL() {
+  try {
+    const res = await fetch('api/datos.php?action=get_all');
+    if (!res.ok) throw new Error('No se pudo conectar con api/datos.php');
+    const data = await res.json();
+
+    // Convertir números de texto a Number
+    teams = data.teams.map(t => ({
+      id: Number(t.id),
+      name: t.name,
+      city: t.city,
+      wins: Number(t.wins),
+      losses: Number(t.losses),
+      icon: t.icon || '🏀'
+    }));
+
+    // Mapa para convertir team_id a nombre del equipo
+    const teamById = Object.fromEntries(teams.map(t => [t.id, t.name]));
+
+    players = data.players.map(p => ({
+      id: Number(p.id),
+      name: p.name,
+      team: teamById[Number(p.team_id)] || 'Sin equipo',
+      position: p.position,
+      number: Number(p.number)
+    }));
+
+    matches = data.matches.map(m => ({
+      id: Number(m.id),
+      date: m.match_date,
+      home: teamById[Number(m.home_team_id)] || 'Local',
+      away: teamById[Number(m.away_team_id)] || 'Visitante',
+      time: m.match_time,
+      homeScore: m.home_score !== null ? Number(m.home_score) : null,
+      awayScore: m.away_score !== null ? Number(m.away_score) : null
+    }));
+
+    render();
+  } catch (err) {
+    console.warn('No se pudo leer MySQL, usando datos de respaldo:', err);
+    teams = [...defaultTeams];
+    players = [...defaultPlayers];
+    matches = [...defaultMatches];
+    render();
+  }
+}
 
 function recordScore(index) {
   const m = matches[index];
@@ -89,7 +122,6 @@ function deleteTeam(index) {
   if (!confirm(`¿Eliminar el equipo "${team.name}"?`)) return;
   teams.splice(index, 1);
   if (selectedTeamFilter === team.name) selectedTeamFilter = 'ALL';
-  saveData();
   render();
 }
 
@@ -97,7 +129,6 @@ function deletePlayer(index) {
   const player = players[index];
   if (!confirm(`¿Eliminar al jugador "${player.name}"?`)) return;
   players.splice(index, 1);
-  saveData();
   render();
 }
 
@@ -105,7 +136,6 @@ function deleteMatch(index) {
   const match = matches[index];
   if (!confirm(`¿Eliminar el partido "${match.home} vs ${match.away}"?`)) return;
   matches.splice(index, 1);
-  saveData();
   render();
 }
 
@@ -207,7 +237,6 @@ function openModal(title,fieldDefs,onSave){
     e.preventDefault();
     const data=Object.fromEntries(new FormData(e.target));
     onSave(data);
-    saveData();
     modal.close();
     e.target.reset();
     render();
@@ -218,4 +247,5 @@ $('#add-team').onclick=()=>openModal('Agregar equipo',[{label:'Nombre del equipo
 $('#add-player').onclick=()=>openModal('Agregar jugador',[{label:'Nombre completo',name:'name'},{label:'Equipo',name:'team',options:teams.map(t=>t.name)},{label:'Posición',name:'position',options:['Base','Escolta','Alero','Ala-pívot','Pívot']},{label:'Número de camiseta',name:'number',type:'number'}],d=>players.push({...d,number:Number(d.number)}));
 $('#add-match').onclick=()=>openModal('Programar partido',[{label:'Fecha',name:'date',placeholder:'04 ENE 2027'},{label:'Equipo local',name:'home',options:teams.map(t=>t.name)},{label:'Equipo visitante',name:'away',options:teams.map(t=>t.name)},{label:'Hora',name:'time',placeholder:'18:00'}],d=>{if(d.home!==d.away)matches.push({...d,homeScore:null,awayScore:null});else alert('Selecciona dos equipos diferentes.');});
 $('#today').textContent=new Date().toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-render();
+
+cargarDatosDesdeMySQL();

@@ -1,10 +1,10 @@
-const teams = [
+const defaultTeams = [
   {name:'Halcones', city:'Abancay', wins:8, icon:'🦅'},
   {name:'Titanes', city:'Cusco', wins:7, icon:'⚡'},
   {name:'Leones', city:'Andahuaylas', wins:6, icon:'🦁'},
   {name:'Toros', city:'Chalhuanca', wins:5, icon:'🐂'}
 ];
-const players = [
+const defaultPlayers = [
   {name:'Carlos Mendoza', team:'Halcones', position:'Base', number:7},
   {name:'Luis Quispe', team:'Halcones', position:'Alero', number:11},
   {name:'Andrés Rojas', team:'Titanes', position:'Pívot', number:15},
@@ -14,11 +14,31 @@ const players = [
   {name:'Pedro Cárdenas', team:'Toros', position:'Base', number:6},
   {name:'Miguel Soto', team:'Toros', position:'Alero', number:10}
 ];
-const matches = [
+const defaultMatches = [
   {date:'29 DIC 2026', home:'Halcones', away:'Titanes', time:'18:00'},
   {date:'30 DIC 2026', home:'Leones', away:'Toros', time:'19:30'},
   {date:'03 ENE 2027', home:'Titanes', away:'Leones', time:'17:00'}
 ];
+
+function loadData(key, fallback) {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveData() {
+  localStorage.setItem('cz_teams', JSON.stringify(teams));
+  localStorage.setItem('cz_players', JSON.stringify(players));
+  localStorage.setItem('cz_matches', JSON.stringify(matches));
+}
+
+const teams = loadData('cz_teams', defaultTeams);
+const players = loadData('cz_players', defaultPlayers);
+const matches = loadData('cz_matches', defaultMatches);
+
 const $ = s => document.querySelector(s);
 const views = ['dashboard','teams','players','matches','standings','stats'];
 function showView(view){
@@ -45,7 +65,15 @@ function openModal(title,fieldDefs,onSave){
   $('#modal-title').textContent=title;
   fields.innerHTML=fieldDefs.map(f=>`<label>${f.label}${f.options?`<select name="${f.name}" required>${f.options.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input name="${f.name}" ${f.type==='number'?'type="number" min="0"':'type="text"'} placeholder="${f.placeholder||''}" required>`}</label>`).join('');
   modal.showModal();
-  $('#modal-form').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));onSave(data);modal.close();e.target.reset();render();};
+  $('#modal-form').onsubmit=e=>{
+    e.preventDefault();
+    const data=Object.fromEntries(new FormData(e.target));
+    onSave(data);
+    saveData();
+    modal.close();
+    e.target.reset();
+    render();
+  };
 }
 $('#add-team').onclick=()=>openModal('Agregar equipo',[{label:'Nombre del equipo',name:'name'},{label:'Ciudad',name:'city'},{label:'Símbolo o emoji',name:'icon',placeholder:'🏀'}],d=>teams.push({...d,wins:0}));
 $('#add-player').onclick=()=>openModal('Agregar jugador',[{label:'Nombre completo',name:'name'},{label:'Equipo',name:'team',options:teams.map(t=>t.name)},{label:'Posición',name:'position',options:['Base','Escolta','Alero','Ala-pívot','Pívot']},{label:'Número de camiseta',name:'number',type:'number'}],d=>players.push({...d,number:Number(d.number)}));
