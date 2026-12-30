@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COURT ZONE | Liga de Básquetbol</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">CZ</span><span>COURT <b>ZONE</b><small>LEAGUE MANAGER</small></span></a>
+    <div class="side-label">MENÚ PRINCIPAL</div>
+    <nav>
+      <button class="nav-link active" data-view="dashboard"><i data-lucide="layout-dashboard"></i> Panel principal</button>
+      <button class="nav-link" data-view="teams"><i data-lucide="shield"></i> Equipos</button>
+      <button class="nav-link" data-view="players"><i data-lucide="users"></i> Jugadores</button>
+      <button class="nav-link" data-view="matches"><i data-lucide="calendar-days"></i> Partidos</button>
+      <button class="nav-link" data-view="standings"><i data-lucide="trophy"></i> Posiciones</button>
+      <button class="nav-link" data-view="stats"><i data-lucide="chart-no-axes-column"></i> Estadísticas</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="season">TEMPORADA 2026<br><strong>Liga Apertura</strong></div><span class="online"><i></i> Sistema activo</span></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar"><div><span class="eyebrow">CENTRO DE CONTROL</span><h1 id="page-title">Panel principal</h1></div><div class="top-actions"><span class="date-pill" id="today"></span><div class="avatar">CZ</div></div></header>
+    <section id="dashboard" class="view active">
+      <div class="welcome"><div><span class="eyebrow light">BIENVENIDO A COURT ZONE</span><h2>La liga se vive<br>en la cancha.</h2><p>Administra equipos, jugadores y partidos desde un solo lugar.</p><button class="primary-btn" data-go="matches">Ver partidos <span>→</span></button></div><div class="ball-art">🏀</div><div class="welcome-tag">TEMPORADA <b>2026</b></div></div>
+      <div class="section-heading"><div><span class="eyebrow">RESUMEN GENERAL</span><h2>Tu liga en números</h2></div><span class="muted">Temporada actual</span></div>
+      <div class="metric-grid">
+        <article class="metric"><div class="metric-icon orange"><i data-lucide="shield"></i></div><span>Equipos registrados</span><strong id="team-count">4</strong><small>Participantes de la liga</small></article>
+        <article class="metric"><div class="metric-icon blue"><i data-lucide="users"></i></div><span>Jugadores</span><strong id="player-count">8</strong><small>En todos los equipos</small></article>
+        <article class="metric"><div class="metric-icon purple"><i data-lucide="calendar-check"></i></div><span>Partidos programados</span><strong id="match-count">3</strong><small>En el calendario</small></article>
+        <article class="metric"><div class="metric-icon green"><i data-lucide="trophy"></i></div><span>Partidos finalizados</span><strong>12</strong><small>Esta temporada</small></article>
+      </div>
+      <div class="content-grid"><article class="panel"><div class="panel-head"><div><span class="eyebrow">CALENDARIO</span><h3>Próximos partidos</h3></div><button class="text-btn" data-go="matches">Ver todos →</button></div><div id="dashboard-matches" class="match-list"></div></article><article class="panel"><div class="panel-head"><div><span class="eyebrow">CLASIFICACIÓN</span><h3>Primeros puestos</h3></div><button class="text-btn" data-go="standings">Tabla completa →</button></div><div id="mini-standings"></div></article></div>
+    </section>
+
+    <section id="teams" class="view">
+      <div class="section-heading"><div><span class="eyebrow">CLUBES DE LA LIGA</span><h2>Equipos participantes</h2></div><button class="primary-btn" id="add-team">+ Agregar equipo</button></div>
+      <div class="team-grid" id="team-grid"></div>
+    </section>
+
+    <section id="players" class="view">
+      <div class="section-heading"><div><span class="eyebrow">PLANTILLAS</span><h2>Gestión de jugadores</h2></div><button class="primary-btn" id="add-player">+ Agregar jugador</button></div>
+      <div class="panel"><div class="table-wrap"><table><thead><tr><th>JUGADOR</th><th>EQUIPO</th><th>POSICIÓN</th><th>DORSAL</th></tr></thead><tbody id="players-table"></tbody></table></div></div>
+    </section>
+
+    <section id="matches" class="view">
+      <div class="section-heading"><div><span class="eyebrow">CALENDARIO OFICIAL</span><h2>Partidos de la liga</h2></div><button class="primary-btn" id="add-match">+ Agregar partido</button></div>
+      <div class="panel"><div id="all-matches" class="match-list"></div></div>
+    </section>
+
+    <section id="standings" class="view">
+      <div class="section-heading"><div><span class="eyebrow">TEMPORADA 2026</span><h2>Tabla de posiciones</h2></div><span class="status-pill">● EN CURSO</span></div>
+      <div class="panel"><div class="table-wrap"><table><thead><tr><th>POS.</th><th>EQUIPO</th><th>PJ</th><th>PG</th><th>PP</th><th>PTS</th></tr></thead><tbody id="standings-table"></tbody></table></div></div>
+    </section>
+
+    <section id="stats" class="view">
+      <div class="section-heading"><div><span class="eyebrow">RENDIMIENTO</span><h2>Estadísticas de la liga</h2></div></div>
+      <div class="metric-grid"><article class="metric"><span>Puntos registrados</span><strong>1,248</strong><small>En la temporada</small></article><article class="metric"><span>Promedio por partido</span><strong>78</strong><small>Puntos combinados</small></article><article class="metric"><span>Máximo anotador</span><strong>24.5</strong><small>Promedio de puntos</small></article><article class="metric"><span>Asistencias</span><strong>316</strong><small>Totales registradas</small></article></div>
+      <div class="panel chart-panel"><div class="panel-head"><div><span class="eyebrow">PUNTOS POR EQUIPO</span><h3>Rendimiento comparativo</h3></div></div><div class="bars"><div><span>Halcones</span><i style="--value:88%"></i><b>352</b></div><div><span>Titanes</span><i style="--value:74%"></i><b>296</b></div><div><span>Leones</span><i style="--value:67%"></i><b>268</b></div><div><span>Toros</span><i style="--value:58%"></i><b>232</b></div></div></div>
+    </section>
+    <footer>© 2026 COURT ZONE · Gestión de liga de básquetbol</footer>
+  </main>
+
+  <dialog id="modal"><form method="dialog" id="modal-form"><div class="modal-head"><h3 id="modal-title">Agregar</h3><button class="close" value="cancel">×</button></div><div id="modal-fields"></div><div class="modal-actions"><button class="secondary-btn" value="cancel">Cancelar</button><button class="primary-btn" id="save-modal" value="default">Guardar</button></div></form></dialog>
+  <script src="js/app.js"></script>
+</body>
+</html>

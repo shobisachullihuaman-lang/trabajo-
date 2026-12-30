@@ -1,0 +1,54 @@
+const teams = [
+  {name:'Halcones', city:'Abancay', wins:8, icon:'🦅'},
+  {name:'Titanes', city:'Cusco', wins:7, icon:'⚡'},
+  {name:'Leones', city:'Andahuaylas', wins:6, icon:'🦁'},
+  {name:'Toros', city:'Chalhuanca', wins:5, icon:'🐂'}
+];
+const players = [
+  {name:'Carlos Mendoza', team:'Halcones', position:'Base', number:7},
+  {name:'Luis Quispe', team:'Halcones', position:'Alero', number:11},
+  {name:'Andrés Rojas', team:'Titanes', position:'Pívot', number:15},
+  {name:'Marco Salas', team:'Titanes', position:'Base', number:4},
+  {name:'Diego Huamán', team:'Leones', position:'Alero', number:9},
+  {name:'Javier Torres', team:'Leones', position:'Pívot', number:12},
+  {name:'Pedro Cárdenas', team:'Toros', position:'Base', number:6},
+  {name:'Miguel Soto', team:'Toros', position:'Alero', number:10}
+];
+const matches = [
+  {date:'29 DIC 2026', home:'Halcones', away:'Titanes', time:'18:00'},
+  {date:'30 DIC 2026', home:'Leones', away:'Toros', time:'19:30'},
+  {date:'03 ENE 2027', home:'Titanes', away:'Leones', time:'17:00'}
+];
+const $ = s => document.querySelector(s);
+const views = ['dashboard','teams','players','matches','standings','stats'];
+function showView(view){
+  views.forEach(v=>$('#'+v).classList.toggle('active',v===view));
+  document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+  const names={dashboard:'Panel principal',teams:'Equipos',players:'Jugadores',matches:'Partidos',standings:'Tabla de posiciones',stats:'Estadísticas'};
+  $('#page-title').textContent=names[view];
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.go)));
+function render(){
+  $('#team-count').textContent=teams.length; $('#player-count').textContent=players.length; $('#match-count').textContent=matches.length;
+  $('#team-grid').innerHTML=teams.map(t=>`<article class="team-card"><div class="team-logo">${t.icon}</div><div><h3>${t.name}</h3><p>${t.city}</p></div><strong>${t.wins}<small style="display:block;font:10px 'DM Sans';color:#9aa5b4"> victorias</small></strong></article>`).join('');
+  $('#players-table').innerHTML=players.map(p=>`<tr><td><span class="player-name">${p.name}</span><span class="player-sub">Jugador registrado</span></td><td>${p.team}</td><td>${p.position}</td><td>#${p.number}</td></tr>`).join('');
+  const matchHTML=matches.map(m=>`<div class="match-row"><span class="match-date">${m.date}</span><span class="match-teams">${m.home} <span>VS</span> ${m.away}</span><span class="match-time">${m.time}</span></div>`).join('');
+  $('#dashboard-matches').innerHTML=matchHTML; $('#all-matches').innerHTML=matchHTML;
+  const sorted=[...teams].sort((a,b)=>b.wins-a.wins);
+  $('#mini-standings').innerHTML=sorted.slice(0,4).map((t,i)=>`<div class="mini-row"><b>0${i+1}</b><strong>${t.icon} ${t.name}</strong><em>${t.wins*2} pts</em></div>`).join('');
+  $('#standings-table').innerHTML=sorted.map((t,i)=>`<tr><td><b>${i+1}</b></td><td><strong>${t.icon} ${t.name}</strong></td><td>${t.wins+2}</td><td>${t.wins}</td><td>2</td><td><b>${t.wins*2}</b></td></tr>`).join('');
+  if(window.lucide) lucide.createIcons();
+}
+const modal=$('#modal'), fields=$('#modal-fields');
+function openModal(title,fieldDefs,onSave){
+  $('#modal-title').textContent=title;
+  fields.innerHTML=fieldDefs.map(f=>`<label>${f.label}${f.options?`<select name="${f.name}" required>${f.options.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input name="${f.name}" ${f.type==='number'?'type="number" min="0"':'type="text"'} placeholder="${f.placeholder||''}" required>`}</label>`).join('');
+  modal.showModal();
+  $('#modal-form').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));onSave(data);modal.close();e.target.reset();render();};
+}
+$('#add-team').onclick=()=>openModal('Agregar equipo',[{label:'Nombre del equipo',name:'name'},{label:'Ciudad',name:'city'},{label:'Símbolo o emoji',name:'icon',placeholder:'🏀'}],d=>teams.push({...d,wins:0}));
+$('#add-player').onclick=()=>openModal('Agregar jugador',[{label:'Nombre completo',name:'name'},{label:'Equipo',name:'team',options:teams.map(t=>t.name)},{label:'Posición',name:'position',options:['Base','Escolta','Alero','Ala-pívot','Pívot']},{label:'Número de camiseta',name:'number',type:'number'}],d=>players.push({...d,number:Number(d.number)}));
+$('#add-match').onclick=()=>openModal('Programar partido',[{label:'Fecha',name:'date',placeholder:'04 ENE 2027'},{label:'Equipo local',name:'home',options:teams.map(t=>t.name)},{label:'Equipo visitante',name:'away',options:teams.map(t=>t.name)},{label:'Hora',name:'time',placeholder:'18:00'}],d=>{if(d.home!==d.away)matches.push(d);else alert('Selecciona dos equipos diferentes.');});
+$('#today').textContent=new Date().toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+render();
